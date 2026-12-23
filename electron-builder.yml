@@ -1,0 +1,60 @@
+# Windows packaging (ADR-0016). Output: release/
+appId: com.awesomesheet.app
+productName: AwesomeSheet
+copyright: Copyright 2026 The AwesomeSheet authors
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+  # CPU-only app: leave out the CUDA / Vulkan / ARM builds of the inference engine (~570 MB) and its C++ sources
+  - "!**/node_modules/@node-llama-cpp/win-x64-cuda*/**"
+  - "!**/node_modules/@node-llama-cpp/win-x64-vulkan/**"
+  - "!**/node_modules/@node-llama-cpp/win-arm64/**"
+  - "!**/node_modules/node-llama-cpp/llama/llama.cpp/**"
+  - "!**/*.map"
+  - "!**/*.md"
+  - "!**/node_modules/**/{test,tests,__tests__,example,examples,docs}/**"
+
+asar: true
+# native binaries must be real files on disk, not inside the asar archive
+asarUnpack:
+  - "**/node_modules/@node-llama-cpp/**"
+  - "**/node_modules/node-llama-cpp/bins/**"
+
+extraResources:
+  - { from: build/THIRD_PARTY_NOTICES.txt, to: THIRD_PARTY_NOTICES.txt }
+  - { from: LICENSE, to: LICENSE.txt }
+  - { from: NOTICE, to: NOTICE.txt }
+  # the function wiki the assistant looks requests up in (plain Markdown; see knowledge/README.md)
+  - { from: knowledge, to: knowledge, filter: ["**/*.md", "status.json"] }
+
+# Only English UI strings from Chromium are kept (saves ~40 MB). The spreadsheet's translated menus are the grid's own (ADR-0044).
+electronLanguages: [en-US]
+compression: maximum
+
+win:
+  icon: build/icon.ico
+  artifactName: AwesomeSheet-${version}-windows-x64.${ext}
+  target:
+    # installer: unpacks once at install time, then starts in ~2 s (recommended, especially for slow PCs)
+    - { target: nsis, arch: [x64] }
+    # zip: unzip anywhere and run AwesomeSheet.exe, no install. (electron-builder's 'portable' target re-extracts
+    # 460 MB to %TEMP% on EVERY launch, ~40 s even on a fast PC, so it is not offered.)
+    - { target: zip, arch: [x64] }
+  # No code-signing certificate (ADR-0016): Windows SmartScreen will warn on first run.
+  signAndEditExecutable: true
+
+nsis:
+  artifactName: AwesomeSheet-${version}-setup.exe
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: AwesomeSheet
+  deleteAppDataOnUninstall: false
+  license: LICENSE

@@ -1,0 +1,135 @@
+# Builds the Windows installer and zip from a version tag (git tag v0.1.0 && git push origin v0.1.0) into a draft
+# GitHub release. Once the repository has the secret SIGNPATH_API_TOKEN (and the variable SIGNPATH_ORGANIZATION_ID),
+# both are signed with SignPath Foundation's free open-source certificate; until then the release is left unsigned.
+#
+# Two signing rounds, because the installer contains AwesomeSheet.exe:
+#   1. build the app folder, sign AwesomeSheet.exe
+#   2. build the installer and zip from that signed folder, sign the installer
+# Each round waits for a person to approve the signing request in SignPath.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write   # create the GitHub release
+  actions: read     # SignPath fetches the uploaded build artifacts
+  id-token: write
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      SIGN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+      SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+      SIGNPATH_PROJECT_SLUG: awesomesheet
+      SIGNPATH_POLICY: release-signing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      # ---- round 1: the application executable
+      # updateRepo tells the app where Help > Check for updates looks (ADR-0045).
+      # bash, not PowerShell: PowerShell splits "-c.extraMetadata..." into two arguments on the way through npm.
+      - run: npm run dist:dir -- --publish never -c.extraMetadata.updateRepo=${{ github.repository }}
+        shell: bash
+      # SignPath requires one product version on every signed file; electron-builder writes "0.1.0.0" on the exe
+      - name: Set the product version on AwesomeSheet.exe
+        shell: pwsh
+        run: |
+          node scripts/set-product-version.mjs
+          "VERSION=$((Get-Content package.json -Raw | ConvertFrom-Json).version)" >> $env:GITHUB_ENV
+      - name: Collect AwesomeSheet.exe for signing
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force unsigned/app | Out-Null
+          Copy-Item release/win-unpacked/AwesomeSheet.exe unsigned/app/
+      - id: upload-app
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-app
+          path: unsigned/app/AwesomeSheet.exe
+      - if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNPATH_POLICY }}
+          artifact-configuration-slug: app-exe
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          parameters: |
+            version: "${{ env.VERSION }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed/app
+      - name: Put the signed AwesomeSheet.exe back
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item signed/app/AwesomeSheet.exe release/win-unpacked/AwesomeSheet.exe -Force
+
+      # ---- round 2: installer (and zip built from the same folder)
+      - run: npm run dist:installers -- --publish never
+        shell: bash
+      - name: Collect the installer for signing
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force unsigned/installer | Out-Null
+          Copy-Item release/AwesomeSheet-*-setup.exe unsigned/installer/
+      - id: upload-installer
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: unsigned/installer/*.exe
+      - if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNPATH_POLICY }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-installer.outputs.artifact-id }}
+          parameters: |
+            version: "${{ env.VERSION }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed/installer
+
+      - name: Assemble the release files and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-release | Out-Null
+          $installer = if ($env:SIGN -eq 'true') { 'signed/installer/*.exe' } else { 'release/AwesomeSheet-*-setup.exe' }
+          Copy-Item $installer dist-release/
+          Copy-Item release/AwesomeSheet-*-windows-x64.zip dist-release/
+          Get-ChildItem dist-release | ForEach-Object { $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(); "$h  $($_.Name)" } | Set-Content dist-release/SHA256SUMS.txt
+          Get-Content dist-release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist-release/*
+      # SignPath Foundation wants the download page to say what the program does and to carry the code signing policy.
+      - name: Create the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-release/*
+          draft: true   # review the files, then publish by hand
+          body: |
+            AwesomeSheet is a free, offline spreadsheet for Windows 10 and 11 (64-bit) with an optional AI formula assistant that runs on your own PC. It opens and saves Excel (.xlsx) and CSV files.
+
+            - `AwesomeSheet-...-setup.exe` is the installer. To remove it: Windows Settings > Apps > AwesomeSheet > Uninstall.
+            - `AwesomeSheet-...-windows-x64.zip` needs no installation: unzip it and run `AwesomeSheet.exe`.
+            - `SHA256SUMS.txt` lets you check your download.
+
+            ## Code signing policy
+            ${{ env.SIGN == 'true' && 'Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).' || '**This release is not signed**, so Windows may say "Windows protected your PC": check the checksum, then choose **More info** and **Run anyway**. Signing is planned, and once the project is accepted: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).' }}
+
+            [The full code signing and privacy policy](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING_POLICY.md)

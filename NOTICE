@@ -1,0 +1,9 @@
+AwesomeSheet
+Copyright 2026 The AwesomeSheet authors
+
+AwesomeSheet is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product bundles third-party software. Their licences and notices are listed in
+THIRD_PARTY_NOTICES.txt (shipped next to the application and available from Help >
+Third-party licenses). AI models are not bundled: they are downloaded by the user
+on request from huggingface.co under their own licences (Apache-2.0), see THIRD_PARTY_NOTICES.txt.

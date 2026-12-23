@@ -1,0 +1,53 @@
+{
+  "name": "awesomesheet",
+  "productName": "AwesomeSheet",
+  "version": "0.1.0",
+  "description": "Free, open-source spreadsheet with an AI assistant that runs entirely on your computer",
+  "private": true,
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "node scripts/test-prompt.mjs && node scripts/test-textsplit.mjs && node scripts/test-intent.mjs && node scripts/test-chart.mjs && node scripts/test-summary.mjs && node scripts/test-grid.mjs && node scripts/test-plan.mjs && node scripts/test-webdata.mjs && node scripts/test-knowledge.mjs && node scripts/test-convert.mjs && node scripts/test-lookup.mjs && node scripts/test-fileio.mjs && node scripts/test-chartfile.mjs && node scripts/test-download.mjs && node scripts/test-assist.mjs && node scripts/test-protect.mjs && node scripts/test-print.mjs && node scripts/test-outline.mjs && node scripts/test-update.mjs && node scripts/test-highlight.mjs",
+    "notices": "node scripts/gen-notices.mjs",
+    "dist": "npm run build && npm run notices && electron-builder --win --x64",
+    "dist:dir": "npm run build && npm run notices && electron-builder --win --x64 --dir",
+    "dist:installers": "electron-builder --win --x64 --prepackaged release/win-unpacked"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
+    "node-llama-cpp": "^3.22.4",
+    "papaparse": "^5.7.2",
+    "saxes": "^5.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.3",
+    "@univerjs/engine-formula": "^1.6.3",
+    "@univerjs/preset-sheets-conditional-formatting": "^1.6.3",
+    "@univerjs/preset-sheets-core": "^1.6.3",
+    "@univerjs/preset-sheets-data-validation": "^1.6.3",
+    "@univerjs/preset-sheets-drawing": "^1.6.3",
+    "@univerjs/preset-sheets-filter": "^1.6.3",
+    "@univerjs/preset-sheets-find-replace": "^1.6.3",
+    "@univerjs/preset-sheets-hyper-link": "^1.6.3",
+    "@univerjs/preset-sheets-note": "^1.6.3",
+    "@univerjs/preset-sheets-sort": "^1.6.3",
+    "@univerjs/presets": "^1.6.3",
+    "chart.js": "4.6.3",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "resedit": "1.7.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vite-plugin-electron": "^1.2.0"
+  },
+  "license": "Apache-2.0",
+  "author": "The AwesomeSheet authors",
+  "overrides": {
+    "unzipper": "0.12.5"
+  }
+}
