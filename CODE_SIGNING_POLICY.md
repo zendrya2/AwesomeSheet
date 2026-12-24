@@ -1,6 +1,6 @@
 # Code signing policy
 
-> **Status: not in effect yet.** No release has been signed, and the project has not yet applied to the SignPath Foundation. This is the policy that will apply.
+> **Status: not in effect yet.** No release has been signed. The project has applied to the SignPath Foundation and is waiting for an answer. This is the policy that will apply.
 
 Windows installers and executables of AwesomeSheet are signed with a certificate provided by the SignPath Foundation, using the free open-source program of SignPath.io.
 

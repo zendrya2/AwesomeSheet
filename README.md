@@ -63,7 +63,7 @@ npm run dist         # installer and zip in ./release
 ## Code signing policy
 
 <!-- Keep this section: the SignPath Foundation asks for the credit line and a link to the policy. -->
-**Not in effect yet:** no release has been signed. The project plans to apply to the SignPath Foundation, after which this applies:
+**Not in effect yet:** no release has been signed. The project has applied to the SignPath Foundation; if it is accepted, this applies:
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Which files are signed, who approves a release and what the app does on the network are described in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
