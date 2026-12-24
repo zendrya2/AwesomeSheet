@@ -48,6 +48,8 @@ is('keep only unique rows', { kind: 'dedupe' })
 is('remove duplicate spaces', { kind: 'clean', op: 'trim' })
 
 // ------------------------------------------------------------------------------------------------ clean up
+// the whole sheet, not one kind of clean-up: Check my data lists what is wrong and changes only what is ticked (ADR-0051)
+is('clean up the data', { kind: 'check' })
 is('trim spaces', { kind: 'clean', op: 'trim' })
 is('trim extra spaces from column A', { kind: 'clean', op: 'trim', column: A })
 is('remove extra spaces in the name column', { kind: 'clean', op: 'trim', column: { header: 'Name' } }, ['Name', 'Age'])
@@ -213,7 +215,7 @@ for (const r of [
   'total units sold in the North region', 'sum of column D', 'average price by category', 'how many orders over 100', 'divide column B by column C',
   'count unique customers', 'list the top 3 sales', 'order total for order 1005', 'rank the sales', 'what is the largest value in column C',
   'split the total by region', 'show the total in dollars', 'lock cell A1', 'title of order 1005', 'upper limit of column B', 'lower of A1 and B1',
-  'format the total', 'remove spaces from the name', 'delete column B', 'remove the first row', 'sum the sales and sort them', 'clean up the data',
+  'format the total', 'remove spaces from the name', 'delete column B', 'remove the first row', 'sum the sales and sort them',
   'show me orders from North', 'convert celsius to fahrenheit', 'convert 5 dollars to euros', 'what is the average of column D',
   'units sold by region', 'highest sale', 'the date of the last order', 'number of rows', 'text length of A2', 'compare column A with column B',
   'find duplicates in column A', 'count duplicates', 'is there a duplicate in column B', 'first name of customer 5', 'freeze', 'pin A1', '',

@@ -229,6 +229,14 @@ body {
 .dlg-result { font-weight: 600; }
 .dlg .as-link { background: none; border: none; padding: 0; color: #2255d4; cursor: pointer; font-size: 12px; text-decoration: underline; }
 
+/* ---- Check my data ---- */
+.dlg-body .chk-list { display: flex; flex-direction: column; gap: 8px; }
+.chk-item .dlg-check { align-items: flex-start; }
+.chk-item .dlg-check span { white-space: normal; }
+.chk-item .dlg-check input { margin-top: 2px; }
+.chk-extra { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin: 2px 0 0 21px; }
+.chk-note { color: #6b7280; font-size: 12px; }
+
 /* ---- Insert chart / Summary table dialogs ---- */
 .dlg-types { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .dlg-type { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px 5px; border: 1px solid #d3d8e2; border-radius: 8px; background: #fff; color: #4a5160; font: inherit; font-size: 12px; cursor: pointer; }

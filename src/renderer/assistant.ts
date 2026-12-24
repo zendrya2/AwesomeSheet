@@ -41,6 +41,7 @@ const CAPABILITIES = `I can:
 \u2022 write a formula: "total units sold in the North region"
 \u2022 fill a column: "price times units for each row"
 \u2022 fill down, add a total row, explain a formula, summarise a table
+\u2022 find and fix problems in a sheet: "check my data"
 \u2022 tidy data: split a column, remove duplicates, sort, trim spaces
 \u2022 make a chart or a summary table: "make a bar chart of units by region"
 \u2022 highlight cells by a rule: "highlight units over 100"
@@ -659,13 +660,14 @@ export function mountAssistant(api: UniverAPI, root: HTMLElement, tools: DataToo
     const intent = parseIntent(text, headers)
     // "plan ..." typed to the Calculation agent goes to the Planner when it can draft; otherwise to the dialog.
     if (intent?.kind === 'plan' && intent.goal && canDraft()) { await draftPlan(text.trim(), intent.goal); return }
-    const playbook = intent ? null : await ai.findPlaybook(text.trim()).catch(() => null)
+    // a playbook the user wrote for "clean my export" comes before the built-in check
+    const playbook = intent && intent.kind !== 'check' ? null : await ai.findPlaybook(text.trim()).catch(() => null)
     const everyRow = intent || playbook ? null : asksForEveryRow(text)
     const help = intent || playbook || everyRow ? null : await ai.describe(text.trim()).catch(() => null)
     if (intent || playbook || help || status.state !== 'ready') {
       undoPending('Undone (replaced by a new request)')
-      if (intent) runOperation(text.trim(), intent)
-      else if (playbook) runPlaybook(text.trim(), playbook, headers)
+      if (playbook) runPlaybook(text.trim(), playbook, headers)
+      else if (intent) runOperation(text.trim(), intent)
       else if (help) {
         const card = addCard(text.trim(), 'Function guide')
         card.setStatus(help.map((a) => `${a.title}\n${a.lines.join('\n')}`).join('\n\n'), 'ok')

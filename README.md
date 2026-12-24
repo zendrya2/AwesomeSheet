@@ -9,6 +9,7 @@ A free spreadsheet for Windows that works offline, with an optional AI formula a
 - Opens and saves Excel (`.xlsx`, `.xlsm`) and CSV/TSV files, and opens `.ods`.
 - Calculates 497 of Excel's 516 functions.
 - Ask in plain English, look at the preview, then **Keep** or **Undo**. The AI never calculates numbers itself: it writes a formula and the spreadsheet calculates it.
+- **Check my data** lists what is wrong in a sheet (extra spaces, numbers and dates stored as text, spellings that differ, repeated rows) and fixes what you tick. No model needed.
 - Text to Columns, Remove Duplicates, Clean up, charts, summary tables, highlighting, work plans, Get data from the web, print and PDF, sheet protection.
 - No account, no cloud, no telemetry.
 
@@ -16,7 +17,7 @@ Early release (0.1).
 
 ## Download
 
-No release has been published yet; until then, build from source. Releases will appear on the [Releases page](https://github.com/zendrya2/AwesomeSheet/releases) as an installer and a no-install zip, with checksums. Windows 10 or 11, 64-bit.
+Get the installer, or the zip that needs no installation, from the [Releases page](https://github.com/zendrya2/AwesomeSheet/releases). `SHA256SUMS.txt` there lists their checksums. Windows 10 or 11, 64-bit.
 
 To remove an installed copy: Windows **Settings > Apps > AwesomeSheet > Uninstall**. Delete `%APPDATA%\AwesomeSheet` to remove settings and downloaded models too.
 

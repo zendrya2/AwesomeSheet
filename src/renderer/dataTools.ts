@@ -8,6 +8,7 @@ import { detectDelimiter, splitColumn, type SplitOptions, type SplitResult } fro
 import { addTotals, explain, fillDown, overview } from './assist'
 import { highlight } from './highlight'
 import { chartFromColumns, mountCharts, openChartDialog, type ChartPreset } from './charts'
+import { openCheckDialog } from './check'
 import { checkbox, h, hideHint, openDialog, showHint, showPopMenu } from './dialog'
 import { openPrintDialog } from './print'
 import { protectedNote } from './protection'
@@ -767,6 +768,7 @@ export function runIntent(api: UniverAPI, intent: Intent): Outcome {
       openPlanDialog(api, { goal: intent.goal, autoDraft: true })
       return opened('Opened Plan work with your request. The draft starts there if the Planner is ready.')
     }
+    if (intent.kind === 'check') return openCheckDialog(api)
     // help with the sheet (ADR-0038): these read the table themselves
     if (intent.kind === 'fillDown') return fillDown(api, intent.to)
     if (intent.kind === 'explain') return explain(api, intent.cell, intent.formula)
@@ -841,6 +843,7 @@ export function intentLabel(intent: Intent): string {
     case 'chart': return 'Insert chart'
     case 'summary': return 'Summary table'
     case 'plan': return 'Plan work'
+    case 'check': return 'Check my data'
     case 'getdata': return 'Get data'
     case 'fillDown': return 'Fill down'
     case 'explain': return 'Explain'
@@ -860,6 +863,8 @@ export interface DataTools {
   convertToNumbers(): void
   deleteEmptyRows(): void
   openCleanMenu?(): void
+  /** Data > Check my data. */
+  check(): void
   /** Insert > Chart and Data > Summary table (the dialogs; also what the assistant opens when a request leaves something open). */
   chart(preset?: ChartPreset): void
   summary(preset?: SummaryPreset): void
@@ -881,6 +886,7 @@ export function mountDataTools(api: UniverAPI): DataTools {
     clean: (op) => cleanSelection(api, op),
     convertToNumbers: () => convertToNumbers(api),
     deleteEmptyRows: () => deleteEmptyRows(api),
+    check: () => report(openCheckDialog(api)),
     chart: (preset) => openChartDialog(api, preset),
     summary: (preset) => openSummaryDialog(api, preset),
     plan: (preset) => openPlanDialog(api, preset),
@@ -914,7 +920,8 @@ export function mountDataTools(api: UniverAPI): DataTools {
   }
   tools.openCleanMenu = openCleanMenu
   api.createMenu({ id: 'as.clean-up', title: 'Clean up \u25BE', tooltip: 'Clean up: trim spaces, change capitals, convert text to numbers, delete empty rows', action: run(openCleanMenu) }).appendTo(where)
-  mountSummary(api) // Data > Summary table, after Clean up
+  api.createMenu({ id: 'as.check-data', title: 'Check my data', tooltip: 'Check my data: find extra spaces, numbers and dates stored as text, spellings that differ and repeated rows', action: run(() => tools.check()) }).appendTo(where)
+  mountSummary(api) // Data > Summary table, after Check my data
   mountCharts(api) // Insert > Chart
   mountPlan(api) // Insert > Work plan
   mountGetData(api) // Data > Get data, after Summary table

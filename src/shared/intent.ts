@@ -36,6 +36,8 @@ export type Intent =
   | { kind: 'explain'; cell?: string; formula?: string }
   | { kind: 'overview' }
   | { kind: 'totals' }
+  /** Data > Check my data (ADR-0051). */
+  | { kind: 'check' }
   /** Get data (ADR-0026): url = the address to read (may be empty: the dialog asks). */
   | { kind: 'getdata'; url: string }
   /** Colour cells by a rule, or take the rules off (ADR-0046). condition = which cells, in the user's words ("units over
@@ -334,6 +336,16 @@ function parseDataRequest(raw: string): Intent | null {
 const PRINT = /^(?:print(?: (?:this|the|my))?(?: (?:sheet|spreadsheet|table|page|workbook))?|print preview|page setup)$/
 const PDF = /^(?:(?:save|export|convert|print)(?: (?:this|the|my))?(?: (?:sheet|spreadsheet|table|page|workbook|it))?(?: (?:as|to|into))?(?: a)? pdf|(?:make|create)(?: me)?(?: a)? pdf(?: of (?:this|the|my) (?:sheet|spreadsheet|table|page|workbook))?|pdf)$/
 
+// "check my data", "clean up this sheet": the whole table, not one kind of clean-up
+const DATA_WORDS = '(?:data|sheet|table|spreadsheet|file|list|export)'
+const CHECK_DATA = new RegExp('^(?:' + [
+  `(?:check|inspect|validate|review|scan)(?: over| through)?(?: my| this| the)? ${DATA_WORDS}(?: for (?:errors|problems|mistakes|issues))?`,
+  `(?:what(?:'s| is) wrong with|find (?:the )?(?:errors|problems|mistakes|issues) (?:in|with)) (?:my|this|the) ${DATA_WORDS}`,
+  `(?:clean|tidy)(?: up)? (?:my|this|the) (?:${DATA_WORDS}|mess)(?: up)?`,
+  '(?:clean|tidy) (?:it|this) up',
+  `(?:my|this|the) ${DATA_WORDS} is (?:a )?(?:mess|messy)\\b.*`,
+].join('|') + ')$')
+
 function parsePlanRequest(raw: string): Intent | null {
   for (const re of PLAN_REQUESTS) {
     const m = re.exec(raw)
@@ -470,6 +482,7 @@ export function parseIntent(request: string, headers: string[] = []): Intent | n
   const s = tidy(request)
   if (PRINT.test(s)) return { kind: 'print', pdf: false }
   if (PDF.test(s)) return { kind: 'print', pdf: true }
+  if (CHECK_DATA.test(s)) return { kind: 'check' }
   const column = findColumn(request, headers)
   const col = column ? { column } : {}
 
