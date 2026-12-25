@@ -35,7 +35,7 @@ It applies in all project spaces, and also when someone is officially representi
 
 ## Reporting
 
-If you see or experience behaviour that breaks this code of conduct, please tell the maintainers privately: use the "Report a vulnerability" form on this repository's Security tab and say in the first line that it is a conduct report. Only the maintainers (listed in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)) can read it.
+If you see or experience behaviour that breaks this code of conduct, please tell the maintainers privately: use the "Report a vulnerability" form on this repository's Security tab and say in the first line that it is a conduct report. Only the repository's maintainers can read it.
 
 Reports are read by the maintainers, handled in confidence, and the person who reported will not be exposed to the person they reported. If the report is about a maintainer, use GitHub's own "Report abuse" option instead.
 

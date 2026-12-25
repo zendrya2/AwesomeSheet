@@ -18,7 +18,11 @@ function repository(): string {
   }
 }
 
+/** A Microsoft Store copy (ADR-0052) is updated by the Store, so it never looks for new versions itself. */
+export const isStoreCopy = (): boolean => process.windowsStore === true || (isTestMode() && process.env.AWESOMESHEET_TEST_STORE === '1')
+
 function source(): { url: string; page: string } | null {
+  if (isStoreCopy()) return null
   const test = isTestMode() ? process.env.AWESOMESHEET_TEST_UPDATE_URL : undefined
   if (test) return { url: test, page: 'https://github.com/' }
   const repo = repository()

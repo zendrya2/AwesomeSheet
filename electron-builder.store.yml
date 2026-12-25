@@ -1,0 +1,21 @@
+# The Microsoft Store package (ADR-0052). Build: npm run dist:store. It is left unsigned: the Store signs it.
+# The three identity values are the ones Partner Center shows for the app (Product management > Product identity).
+# They are case- and space-sensitive, public (every package carries them), and the Store refuses any other.
+extends: electron-builder.yml
+
+toolsets:
+  winCodeSign: "1.1.0" # makeappx and makepri, fetched once by electron-builder
+
+appx:
+  artifactName: AwesomeSheet-${version}-store.${ext}
+  identityName: AwesomeSongStudio.AwesomeSheet # Package/Identity/Name
+  publisher: CN=9E1F9221-D6FB-4FF7-9496-E52F2802D7BF # Package/Identity/Publisher
+  publisherDisplayName: Awesome Song Studio # Package/Properties/PublisherDisplayName
+  applicationId: AwesomeSheet
+  displayName: AwesomeSheet
+  backgroundColor: transparent
+  minVersion: 10.0.17763.0
+  maxVersionTested: 10.0.26100.0
+
+# the Store refuses versions that start with 0
+appxManifestCreated: ./scripts/store-manifest.cjs

@@ -117,7 +117,12 @@ export function mountAssistant(api: UniverAPI, root: HTMLElement, tools: DataToo
   input.rows = 2
   const send = h('button', 'as-send', 'Send')
   send.type = 'submit'
-  form.append(modes, chip, input, send)
+  // people must be able to report what the model wrote (Microsoft Store policy 11.16, ADR-0052)
+  const report = h('button', 'as-link as-report', 'Report a bad answer')
+  report.type = 'button'
+  report.title = 'Opens the project’s issue page on GitHub in your browser'
+  report.addEventListener('click', () => { window.open('https://github.com/zendrya2/AwesomeSheet/issues/new') })
+  form.append(modes, chip, input, send, report)
   root.append(header, detail, feed, form)
 
   let status: AiStatus = { state: 'loading', detail: 'Starting…', options: [], totalRamMB: 0 }

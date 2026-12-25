@@ -10,11 +10,12 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "test": "node scripts/test-prompt.mjs && node scripts/test-textsplit.mjs && node scripts/test-intent.mjs && node scripts/test-chart.mjs && node scripts/test-summary.mjs && node scripts/test-grid.mjs && node scripts/test-plan.mjs && node scripts/test-webdata.mjs && node scripts/test-knowledge.mjs && node scripts/test-convert.mjs && node scripts/test-lookup.mjs && node scripts/test-fileio.mjs && node scripts/test-chartfile.mjs && node scripts/test-download.mjs && node scripts/test-assist.mjs && node scripts/test-protect.mjs && node scripts/test-print.mjs && node scripts/test-outline.mjs && node scripts/test-update.mjs && node scripts/test-highlight.mjs && node scripts/test-check.mjs",
+    "test": "node scripts/test-prompt.mjs && node scripts/test-textsplit.mjs && node scripts/test-intent.mjs && node scripts/test-chart.mjs && node scripts/test-summary.mjs && node scripts/test-grid.mjs && node scripts/test-plan.mjs && node scripts/test-webdata.mjs && node scripts/test-knowledge.mjs && node scripts/test-convert.mjs && node scripts/test-lookup.mjs && node scripts/test-fileio.mjs && node scripts/test-chartfile.mjs && node scripts/test-download.mjs && node scripts/test-assist.mjs && node scripts/test-protect.mjs && node scripts/test-print.mjs && node scripts/test-outline.mjs && node scripts/test-update.mjs && node scripts/test-highlight.mjs && node scripts/test-check.mjs && node scripts/test-store.mjs",
     "notices": "node scripts/gen-notices.mjs",
     "dist": "npm run build && npm run notices && electron-builder --win --x64",
     "dist:dir": "npm run build && npm run notices && electron-builder --win --x64 --dir",
-    "dist:installers": "electron-builder --win --x64 --prepackaged release/win-unpacked"
+    "dist:installers": "electron-builder --win --x64 --prepackaged release/win-unpacked",
+    "dist:store": "npm run build && npm run notices && electron-builder --win appx --x64 -c electron-builder.store.yml"
   },
   "dependencies": {
     "exceljs": "^4.4.0",

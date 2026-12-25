@@ -116,7 +116,7 @@ jobs:
         with:
           name: release-files
           path: dist-release/*
-      # SignPath Foundation wants the download page to say what the program does and to carry the code signing policy.
+      # If SignPath signing is ever set up, their terms also ask this page to carry a code signing policy.
       - name: Create the GitHub release
         uses: softprops/action-gh-release@v2
         with:
@@ -129,7 +129,7 @@ jobs:
             - `AwesomeSheet-...-windows-x64.zip` needs no installation: unzip it and run `AwesomeSheet.exe`.
             - `SHA256SUMS.txt` lets you check your download.
 
-            ## Code signing policy
-            ${{ env.SIGN == 'true' && 'Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).' || '**This release is not signed**, so Windows may say "Windows protected your PC": check the checksum, then choose **More info** and **Run anyway**. Signing is planned, and once the project is accepted: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).' }}
+            ## Signing
+            ${{ env.SIGN == 'true' && 'Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).' || '**This release is not signed**, so Windows may say "Windows protected your PC": check the checksum, then choose **More info** and **Run anyway**.' }}
 
-            [The full code signing and privacy policy](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING_POLICY.md)
+            [Privacy: what the app does on the network](https://github.com/${{ github.repository }}/blob/main/PRIVACY.md)

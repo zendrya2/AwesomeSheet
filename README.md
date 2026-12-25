@@ -21,7 +21,7 @@ Get the installer, or the zip that needs no installation, from the [Releases pag
 
 To remove an installed copy: Windows **Settings > Apps > AwesomeSheet > Uninstall**. Delete `%APPDATA%\AwesomeSheet` to remove settings and downloaded models too.
 
-Until releases are signed, Windows may show "Windows protected your PC". After checking the checksum, choose **More info**, then **Run anyway**.
+These downloads are not signed, so Windows may show "Windows protected your PC". After checking the checksum, choose **More info**, then **Run anyway**.
 
 ## The AI assistant (optional)
 
@@ -60,12 +60,9 @@ npm test             # unit tests
 npm run dist         # installer and zip in ./release
 ```
 
-## Code signing policy
+## Privacy
 
-<!-- Keep this section: the SignPath Foundation asks for the credit line and a link to the policy. -->
-**Not in effect yet:** no release has been signed. The project has applied to the SignPath Foundation; if it is accepted, this applies:
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Which files are signed, who approves a release and what the app does on the network are described in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+Spreadsheet contents never leave your PC. What the app does on the network is listed in [PRIVACY.md](PRIVACY.md).
 
 ## Contributing
 

@@ -20,6 +20,8 @@ files:
   - "!**/node_modules/**/{test,tests,__tests__,example,examples,docs}/**"
 
 asar: true
+# fail the build if the AI engine did not make it in
+afterPack: ./scripts/check-engine.cjs
 # native binaries must be real files on disk, not inside the asar archive
 asarUnpack:
   - "**/node_modules/@node-llama-cpp/**"
